@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Constellation lyrics</title>
+<style>
+html,body{margin:0;height:100%;background:#0c0824;color:#eee9ff;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:14px}
+input,button{font:inherit;color:inherit;background:#241a52;border:1px solid #7b68d9;border-radius:8px;padding:9px 12px}
+#msg{width:100%;text-align:center;opacity:.8}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="panel"><div id="msg">Demo mode. Paste your Spotify Client ID to connect.</div>
+<input id="cid" placeholder="Spotify Client ID" autocomplete="off"><button id="go">Connect Spotify</button></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
+const uri=location.origin+location.pathname,say=t=>$('msg').textContent=t;
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let W,H,lines=[],track='',pos=0,at=0,playing=false,token=store.get('tok'),words=[],key='';
+$('cid').value=store.get('cid')||'';
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);key=''}
+onresize=size;size();
+
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+$('go').onclick=async()=>{
+  const id=$('cid').value.trim();if(!id)return say('Enter your Client ID first.');
+  const v=b64(crypto.getRandomValues(new Uint8Array(48)));store.set('cid',id);store.set('ver',v);
+  const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:id,redirect_uri:uri,scope:'user-read-currently-playing',code_challenge_method:'S256',code_challenge:ch});
+};
+async function auth(body){
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store.get('cid'),...body})});
+  const j=await r.json();if(!j.access_token)return say('Login failed. Tap Connect again.');
+  token=j.access_token;store.set('tok',token);if(j.refresh_token)store.set('ref',j.refresh_token);
+}
+async function poll(){
+  let wait=3000;
+  try{
+    if(token){
+      const r=await fetch('https://api.spotify.com/v1/me/player/currently-playing',{headers:{Authorization:'Bearer '+token}});
+      if(r.status===401){token=null;await auth({grant_type:'refresh_token',refresh_token:store.get('ref')})}
+      else if(r.status===204)say('Play a song in Spotify.');
+      else if(r.status===429)wait=30000;
+      else if(!r.ok)say('Spotify refused ('+r.status+'). Check Premium and your user list.');
+      else{
+        const j=await r.json();
+        if(j.item){
+          pos=j.progress_ms/1000;at=performance.now();playing=j.is_playing;$('cid').hidden=$('go').hidden=true;
+          if(j.item.id!==track){
+            track=j.item.id;lines=[];key='';say(j.item.name);
+            const id=track,q=new URLSearchParams({track_name:j.item.name,artist_name:j.item.artists[0].name,album_name:j.item.album.name,duration:Math.round(j.item.duration_ms/1000)});
+            const l=await fetch('https://lrclib.net/api/get?'+q),d=l.ok?await l.json():{};
+            if(id===track){
+              lines=(d.syncedLyrics||'').split('\n').map(s=>s.match(/^\[(\d+):([\d.]+)\](.*)/)).filter(Boolean).map(m=>({t:m[1]*60+ +m[2],s:m[3].trim()}));
+              if(!lines.length)say('No timed lyrics for '+j.item.name);
+            }
+          }
+        }
+      }
+    }
+  }catch(e){say('Connection problem. Retrying.')}
+  setTimeout(poll,wait);
+}
+
+function layout(text){
+  const fs=Math.min(48,W/11);x.font='600 '+fs+'px system-ui';
+  const rows=[[]];let w=0;
+  text.split(' ').forEach(s=>{const n=x.measureText(s).width+fs*.6;if(w+n>W*.86&&w){rows.push([]);w=0}rows.at(-1).push({s,n});w+=n});
+  words=[];
+  rows.forEach((r,i)=>{let px=(W-r.reduce((a,o)=>a+o.n,0))/2;
+    r.forEach(o=>{words.push({s:o.s,x:px+o.n/2,y:H*.42+(i-(rows.length-1)/2)*fs*2+Math.sin(words.length*2.4)*fs*.45,fs});px+=o.n})});
+}
+const demo=['your words will appear here','one star at a time'];
+function draw(ms){
+  const t=ms/1000;x.clearRect(0,0,W,H);
+  ['#6d3fd1','#3b55d9','#9a5cf0','#2f7de0'].forEach((c,i)=>{
+    x.beginPath();x.moveTo(0,H);
+    for(let px=0;px<=W+20;px+=20)x.lineTo(px,H*(.62+i*.08)+Math.sin(px/(140+i*40)+t*(.5+i*.15)+i*2)*H*.05);
+    x.lineTo(W,H);x.globalAlpha=.35;x.fillStyle=c;x.fill();
+  });
+  x.globalAlpha=.7;x.fillStyle='#cfc4ff';
+  for(let i=0;i<60;i++){const s=1+Math.sin(t+i)*.6;x.fillRect(i*137.5%W,i*89.3%(H*.7),s,s)}
+  let text,p;
+  if(track){
+    const now=pos+(playing?(ms-at)/1000:0);let i=-1;
+    while(lines[i+1]&&lines[i+1].t<=now)i++;
+    text=i<0?'':lines[i].s;
+    if(text)p=(now-lines[i].t)/Math.min((lines[i+1]?.t??lines[i].t+4)-lines[i].t,text.split(' ').length*.6);
+  }else{text=demo[Math.floor(t/5)%2];p=t%5/4}
+  if(text){
+    if(text!==key){layout(text);key=text}
+    const n=Math.min(words.length,Math.floor(p*words.length)+1);
+    x.textAlign='center';x.textBaseline='middle';
+    x.globalAlpha=.6;x.strokeStyle='#b7a6ff';x.beginPath();
+    words.slice(0,n).forEach((w,i)=>x[i?'lineTo':'moveTo'](w.x,w.y-w.fs*.75));x.stroke();
+    words.forEach((w,i)=>{
+      x.globalAlpha=i<n?1:.18;x.shadowColor='#8f7bff';x.shadowBlur=i<n?18:0;x.font='600 '+w.fs+'px system-ui';x.fillStyle='#fff';
+      x.fillText(w.s,w.x,w.y);x.beginPath();x.arc(w.x,w.y-w.fs*.75,i===n-1?5:3,0,7);x.fill();
+    });
+    x.shadowBlur=0;
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+(async()=>{
+  const code=new URLSearchParams(location.search).get('code');
+  if(code){history.replaceState(null,'',uri);try{await auth({grant_type:'authorization_code',code,redirect_uri:uri,code_verifier:store.get('ver')})}catch(e){say('Login failed. Tap Connect again.')}}
+  poll();
+})();
+</script></body></html>
