@@ -4,19 +4,28 @@
 <title>Constellation studio</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;700&display=swap">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#080619;color:#eee9ff;font:13px Inter,system-ui,sans-serif}
-body{display:grid;grid:auto minmax(0,1fr) auto/minmax(0,1fr) 300px;height:100dvh;overflow:hidden}
-header,footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
-main{display:flex;align-items:center;justify-content:center;min:0;min-height:0;min-width:0}
-canvas{width:100%;height:100%;touch-action:none;background:#0c0824}
-aside{overflow:auto;padding:10px 14px;background:#14102e;border-radius:18px 0 0 0}
-input,button,select{font:inherit;color:inherit;background:#211a46;border:1px solid #453a80;border-radius:9px;padding:6px 10px}
-button{cursor:pointer}button.on{background:#e9e4ff;color:#171033}
-label{display:grid;grid-template-columns:1fr auto;gap:4px;margin:0 0 12px}label input[type=range],label .wide{grid-column:1/-1;width:100%;padding:0}
-input[type=color]{width:42px;height:30px;padding:2px}#seek{flex:1;min-width:120px;padding:0}
-.row{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}
-body.player{grid:1fr auto/1fr}.player header,.player aside,.player .edit{display:none}
-@media(max-width:700px){body{grid:auto 50dvh minmax(0,1fr) auto/1fr}header,footer{grid-column:1}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#090b16;color:#e8e9f2;font:12.5px/1.4 Inter,system-ui,sans-serif}
+body{display:grid;grid:52px minmax(0,1fr) auto/minmax(0,1fr) 312px;height:100dvh;overflow:hidden}
+header{grid-column:1/-1;display:flex;justify-content:center;gap:28px;border-bottom:1px solid #ffffff12;overflow-x:auto}
+header button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:#8f93ab;padding:0 2px}
+header button.on{color:#fff;border-color:#f2c879}
+main{grid-area:2/1;display:flex;justify-content:center;align-items:center;padding:14px;min-height:0;min-width:0}
+canvas{width:100%;height:100%;border-radius:10px;touch-action:none;box-shadow:0 18px 50px #0008}
+aside{grid-area:2/2/4;overflow:auto;padding:8px 18px 24px;border-left:1px solid #ffffff12;background:#0d1020}
+footer{grid-area:3/1;padding:0 14px 12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+input,button,select{font:inherit;color:inherit;background:#ffffff0a;border:1px solid #ffffff14;border-radius:6px;padding:5px 10px}
+button{cursor:pointer}button:hover{background:#ffffff18}select option{background:#141830}:focus-visible{outline:2px solid #f2c879;outline-offset:2px}
+input[type=range]{accent-color:#f2c879;background:none;border:0;padding:0;min-width:0;width:100%}#seek{flex:1;width:auto}
+input[type=color]{width:28px;height:28px;padding:0;border:0;background:none}input[type=file]{max-width:210px}
+label{display:grid;grid:auto/104px minmax(0,1fr) 62px 22px;gap:8px;align-items:center;min-height:40px;border-bottom:1px solid #ffffff0a}
+label .wide{width:100%}label input.wide:not([type]){grid-column:3;padding:3px 6px;text-align:right}label select{grid-column:2/4}
+label button{grid-column:4;grid-row:1;border:0;background:none;padding:0;color:#70758f}aside>button{margin:10px 6px 0 0}
+#styles{flex-wrap:nowrap;overflow-x:auto}#styles button{flex:none;min-width:104px;height:52px;display:flex;align-items:end;border-radius:8px;text-shadow:0 1px 4px #000}
+#styles button.on{border-color:#f2c879}
+body.player{grid:minmax(0,1fr) auto/1fr}.player header,.player aside,.player .edit{display:none}.player main{grid-area:1/1}.player footer{grid-area:2/1}
+@media(max-width:760px){body{grid:48px 46dvh auto minmax(0,1fr)/1fr}main{grid-area:2/1}footer{grid-area:3/1;max-height:22dvh;overflow:auto}aside{grid-area:4/1}}
+label input[type=file]{grid-column:2/5;width:100%;max-width:none}footer label{display:flex;border:0}footer label input[type=file]{width:auto}
 </style></head><body>
 <header id="tabs"></header>
 <main><canvas id="c"></canvas></main>
@@ -44,16 +53,17 @@ const BASE={size:1,current:1.25,sung:1,chorusSize:1.25,posX:0,posY:0,spread:1,sp
 font:'Inter',weight:600,italic:'normal',upper:'none',alpha:1,glow:20,
 bg:'#0c0824',wave:'#5b45d1',waveOp:.24,dots:60,dotSize:1,drift:1,vignette:0,blur:0,bright:1,contrast:1,saturate:1,aspect:'auto',
 draw:1,fade:.26,ease:'ease-out',lineW:.8,lineOp:.34,starSize:1,twinkle:0,group:5,chorusGlow:12,chorusFade:.85,
-match:false,text:'#ffffff',hi:'#ffffff',sec:'#b3b3b3',star:'#ffffff',line:'#dbe1ff',glowC:'#aab4ff',dot:'#cfc4ff'};
+guess:'estimate',style:'Constellation',match:false,text:'#ffffff',hi:'#ffffff',sec:'#b3b3b3',star:'#ffffff',line:'#dbe1ff',glowC:'#aab4ff',dot:'#cfc4ff'};
 const PRESETS={Constellation:{},Minimal:{waveOp:0,dots:0,glow:0,lineOp:.2,font:'Inter',weight:500},Cinematic:{font:'Playfair Display',bg:'#05070d',wave:'#23456b',vignette:.7,contrast:1.15,fade:.6},
 Dreamy:{font:'Caveat',size:1.3,bg:'#21143a',wave:'#c06ab8',glow:30,draw:1.6,fade:.7},Neon:{font:'Space Grotesk',bg:'#05010f',wave:'#ff2bd6',hi:'#57fff3',line:'#ff5ce1',glowC:'#00e5ff',glow:36,lineW:1.6,lineOp:.7},
 Aurora:{bg:'#03141c',wave:'#1fbf8f',waveOp:.35,glowC:'#7dffd0',line:'#b5ffe4',drift:1.6},Starlight:{bg:'#02030a',waveOp:.08,dots:220,twinkle:.6,starSize:1.5},'Album cover':{match:true,waveOp:.32}};
-let C={...BASE,...load('cfg',{})},custom=load('presets',{}),moves=load('moves',{}),marks=load('marks',{}),off=+(store.get('off')??.3),album={};
+let C={...BASE,...load('cfg',{})},custom=load('presets',{}),moves=load('moves',{}),marks=load('marks',{}),offs={spotify:+(store.get('off')??.3),file:+(store.get('offFile')??0),demo:0},times=load('times',{}),tap=-1,shown=-1,album={};
+const tk=()=>mode==='demo'?'demo':track;
 const P=()=>C.match?{...C,...album}:C;
 let saveT;function save(){clearTimeout(saveT);say('Saving…');saveT=setTimeout(()=>say(store.set('cfg',JSON.stringify(C))?'Saved':'Could not save in this browser'),300)}
 
 /* clock: local audio or Spotify position; demo runs on its own timer */
-let lines=[],track='',pos=0,at=0,playing=false,mode='demo',dur=160,demoT=0,demoOn=true,demoChorus=false,open=null,token=store.get('tok');
+let lines=[],track='',pos=0,at=0,playing=false,mode='demo',dur=160,demoT=0,demoOn=true,demoChorus=false,open=null,token=store.get('scope')==='control'?store.get('tok'):null;
 const demo=Array.from({length:40},(_,i)=>({t:i*4,s:['your words will appear here','one star at a time'][i%2]}));
 function now(){
   if(mode==='file')return au.currentTime;
@@ -63,12 +73,18 @@ function now(){
 /* lyrics -> word events; line-level timing, words are estimated */
 let ev=[],dirty=true;const rnd=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 function build(){
-  dirty=false;ev=[];const src=mode==='demo'?demo:lines;let g=0,n=0;
+  dirty=false;ev=[];const src=mode==='demo'?demo:lines,o=offs[mode],own=times[tk()]||{};let g=0,n=0,prev=-1e9;
   src.forEach((l,li)=>{
     const w=l.s.split(' ').filter(Boolean);if(!w.length)return;
-    const span=(src[li+1]?.t??l.t+4)-l.t,d=Math.min(span,w.length*.38);
-    w.forEach((t,i)=>{if(n>=C.group+(g%2)){g++;n=0}ev.push({t,at:l.t+i*d/w.length,dur:Math.max(.22,Math.min(.38,span/w.length)*.95),g,i:n++})});
+    const next=src[li+1]?.t??l.t+6,len=next-l.t,d=Math.min(len,w.length*.38);
+    w.forEach((t,i)=>{
+      if(n>=C.group+(g%2)){g++;n=0}
+      const mine=own[ev.length]?.t,tag=l.w?.[i];
+      prev=Math.max(prev,mine??(tag!=null?tag-o:l.t-o+(C.guess==='estimate'?i*d/w.length:0)));
+      ev.push({t,at:prev,li,end:next-o,real:mine!=null||tag!=null,dur:Math.max(.22,Math.min(.38,len/w.length)*.95),g,i:n++});
+    });
   });
+  ev.forEach((e,k)=>{const p=ev[k-1];e.ld=own[k]?.d??e.dur*C.draw;e.s=e.at;if(p&&p.g===e.g){e.ld=Math.min(e.ld,e.at-p.at);e.s=e.at-e.ld}});
   const placed={};
   ev.forEach((e,k)=>{
     const row=placed[e.g]??=[],corner=Math.floor(rnd(e.g+3)*4);let best,score=-1e9;
@@ -101,7 +117,7 @@ function sketch(S,T,m,list,dim){
   x.save();x.beginPath();x.rect(0,0,W,H);pts.forEach(p=>{if(p.t)x.rect(p.x-p.w/2-5,p.y-p.fs*.62,p.w+10,p.fs*1.24)});x.clip('evenodd');
   x.lineWidth=S.lineW;x.strokeStyle=S.line;
   for(let i=1;i<pts.length;i++){
-    const A=pts[i-1],B=pts[i],q=ease(clamp((T-B.e.at)/(B.e.dur*S.draw)));
+    const A=pts[i-1],B=pts[i],q=ease(clamp((T-B.e.s)/Math.max(.01,B.e.ld)));
     const ex=A.nx+(B.nx-A.nx)*q,ey=A.ny+(B.ny-A.ny)*q;
     x.globalAlpha=S.lineOp*dim;x.beginPath();x.moveTo(A.nx,A.ny);x.lineTo(ex,ey);x.stroke();
     if(q>0&&q<1)glow(ex,ey,9,.8*dim,S.glowC);
@@ -123,7 +139,7 @@ function render(){
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
   W=w;H=h;x.setTransform(d,0,0,d,0,0);
   if(dirty)build();
-  const T=now(),V=T+(mode==='demo'?0:off);
+  const T=now(),V=T;
   x.globalAlpha=1;x.fillStyle=S.bg;x.fillRect(0,0,W,H);
   for(let i=0;i<4;i++){
     x.beginPath();x.moveTo(0,H);
@@ -137,10 +153,10 @@ function render(){
   if(k>=0){
     const g=ev[k].g,m=chorusMix(T),first=ev.findIndex(e=>e.g===g);
     const grab=(a,b)=>ev.slice(a,b+1).map((e,i)=>({...e,k:a+i,cur:a+i===k}));
-    const list=grab(first,k);if(first>0)list.unshift({...ev[first-1],k:first-1,anchor:true});
+    const nx=ev[k+1],lead=nx&&nx.g===g&&V>=nx.s?k+1:k,list=grab(first,lead),fade=1-clamp((V-ev[k].end)/.8);if(first>0)list.unshift({...ev[first-1],k:first-1,anchor:true});
     const age=V-ev[first].at;
     if(age<.7&&first>0){const pg=ev.findIndex(e=>e.g===ev[first-1].g);sketch(S,V,m,grab(pg,first-1),(1-age/.7)**2*.6);hit=[]}
-    sketch(S,V,m,list,1);
+    sketch(S,V,m,list,fade);
   }
   if(S.vignette){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#0000');g.addColorStop(1,'#000');x.globalAlpha=S.vignette;x.fillStyle=g;x.fillRect(0,0,W,H)}
 }
@@ -150,6 +166,7 @@ function loop(ms){
   const T=now();$('seek').max=dur;if(document.activeElement!==$('seek'))$('seek').value=T;
   $('time').textContent=`${Math.floor(T/60)}:${String(Math.floor(T%60)).padStart(2,'0')}`;
   $('play').textContent=(mode==='file'?!au.paused:mode==='spotify'?playing:demoOn)?'Pause':'Play';
+  if(tab==='Timing'&&!$('side').contains(document.activeElement)){let k=0;while(ev[k+1]&&ev[k+1].at<=T)k++;if((ev[k]?.li??-1)!==shown)ui()}
   requestAnimationFrame(loop);
 }
 /* drag stars (saved per song) */
@@ -164,17 +181,18 @@ const r=(k,l,a,b,s)=>[k,l,'range',a,b,s];
 const TABS={Size:[r('size','Lyric size',.5,3,.05),r('current','Current word',.8,2.5,.05),r('sung','Sung words',.5,2,.05),r('chorusSize','Chorus size',1,2,.05),r('posX','Horizontal position',-.4,.4,.01),r('posY','Vertical position',-.4,.4,.01),r('spread','Word spread',.4,1.3,.05),r('spacing','Letter spacing',-2,10,.1)],
 Font:[['font','Family','select',['Inter','Playfair Display','Space Grotesk','Caveat','Georgia']],['weight','Weight','select',[300,500,600,700]],['italic','Style','select',['normal','italic']],['upper','Case','select',['none','uppercase']],r('alpha','Text opacity',.1,1,.05),r('glow','Text glow',0,60,1)],
 Screen:[r('waveOp','Wave opacity',0,1,.02),r('drift','Background movement',0,4,.1),r('dots','Background stars',0,400,5),r('dotSize','Background star size',.3,4,.1),r('vignette','Vignette',0,1,.05),r('blur','Blur',0,10,.5),r('bright','Brightness',.4,1.8,.05),r('contrast','Contrast',.5,1.8,.05),r('saturate','Saturation',0,2,.05),['aspect','Aspect ratio','select',['auto','16 / 9','9 / 16','1 / 1']]],
-Animation:[r('draw','Line drawing time',.3,4,.1),r('fade','Word fade-in seconds',.05,2,.05),['ease','Easing','select',Object.keys(EASE)],r('lineW','Line thickness',.2,5,.1),r('lineOp','Line opacity',0,1,.02),r('starSize','Star size',.3,3,.1),r('twinkle','Twinkle',0,1,.05),r('group','Words per constellation',2,12,1),r('chorusGlow','Chorus glow',0,40,1),r('chorusFade','Chorus transition seconds',0,3,.05)],
+Timing:[],
+Animation:[['guess','Lines without word times','select',['estimate','whole line']],r('draw','Line drawing time',.3,4,.1),r('fade','Word fade-in seconds',.05,2,.05),['ease','Easing','select',Object.keys(EASE)],r('lineW','Line thickness',.2,5,.1),r('lineOp','Line opacity',0,1,.02),r('starSize','Star size',.3,3,.1),r('twinkle','Twinkle',0,1,.05),r('group','Words per constellation',2,12,1),r('chorusGlow','Chorus glow',0,40,1),r('chorusFade','Chorus transition seconds',0,3,.05)],
 Colour:[['match','Match album cover (Spotify)','checkbox'],...[['text','Lyric text'],['hi','Highlight'],['sec','Secondary text'],['bg','Background'],['star','Stars'],['line','Constellation lines'],['glowC','Glow'],['wave','Waves'],['dot','Background stars']].map(v=>[...v,'color'])]};
 let tab='Size';
 function look(){cv.style.filter=`blur(${C.blur}px) brightness(${C.bright}) contrast(${C.contrast}) saturate(${C.saturate})`;
   cv.style.aspectRatio=C.aspect;cv.style.width=C.aspect==='auto'?'100%':'auto';cv.style.maxWidth='100%'}
-function set(k,v){C[k]=v;if(k==='group')dirty=true;look();save()}
+function set(k,v){C[k]=v;if(['group','draw','guess'].includes(k))dirty=true;look();save()}
 function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const hex=v=>{x.fillStyle='#010203';x.fillStyle=v;return x.fillStyle==='#010203'?null:x.fillStyle};
 function ui(){
   $('tabs').replaceChildren(...Object.keys(TABS).map(t=>el('button',{textContent:t,className:t===tab?'on':'',onclick:()=>{tab=t;ui()}})));
-  const rows=TABS[tab].map(([k,l,type,a,b,s])=>{
+  const rows=tab==='Timing'?timing():TABS[tab].map(([k,l,type,a,b,s])=>{
     const reset=el('button',{textContent:'Reset',onclick:e=>{e.preventDefault();set(k,BASE[k]);ui()}});
     let i,n='';
     if(type==='select'){i=el('select',{className:'wide'},...a.map(v=>el('option',{textContent:v})));i.value=C[k];i.onchange=()=>set(k,k==='weight'?+i.value:i.value)}
@@ -189,20 +207,41 @@ function ui(){
   });
   const file=el('input',{type:'file',accept:'.json',className:'wide',onchange:async()=>{
     try{const j=JSON.parse(await file.files[0].text());const ok=Object.entries(j.cfg).filter(([k,v])=>k in BASE&&typeof v===typeof BASE[k]);
-      C={...BASE,...Object.fromEntries(ok)};moves=j.moves||{};marks=j.marks||{};store.set('moves',JSON.stringify(moves));store.set('marks',JSON.stringify(marks));dirty=true;look();save();ui()}catch(e){say('That file is not a studio project.')}}});
+      C={...BASE,...Object.fromEntries(ok)};moves=j.moves||{};marks=j.marks||{};times=j.times||{};store.set('times',JSON.stringify(times));store.set('moves',JSON.stringify(moves));store.set('marks',JSON.stringify(marks));dirty=true;look();save();ui()}catch(e){say('That file is not a studio project.')}}});
   $('side').replaceChildren(...rows,
     el('button',{textContent:'Reset star positions',onclick:()=>{moves={};store.set('moves','{}')}}),
-    el('button',{textContent:'Export project',onclick:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({cfg:C,moves,marks},null,1)],{type:'application/json'})),download:'constellation-project.json'});a.click()}}),
+    el('button',{textContent:'Export project',onclick:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({cfg:C,moves,marks,times},null,1)],{type:'application/json'})),download:'constellation-project.json'});a.click()}}),
     el('label',{},'Import project',file));
   const all={...PRESETS,...custom};
-  $('styles').replaceChildren(...Object.keys(all).map(name=>el('button',{textContent:name,onclick:()=>{C={...BASE,aspect:C.aspect,...all[name]};dirty=true;look();save();ui()}})),
+  $('styles').replaceChildren(...Object.keys(all).map(name=>{const q={...BASE,...all[name]};const b=el('button',{textContent:name,className:C.style===name?'on':'',onclick:()=>{C={...q,aspect:C.aspect,style:name};dirty=true;look();save();ui()}});b.style.background=`linear-gradient(160deg,${q.bg} 40%,${q.wave})`;return b}),
     el('button',{textContent:'Save as style',onclick:()=>{let n=1;while(custom['My style '+n])n++;custom['My style '+n]={...C};store.set('presets',JSON.stringify(custom));ui()}}),
     el('button',{textContent:'Delete my styles',onclick:()=>{custom={};store.set('presets','{}');ui()}}));
 }
+/* word timing */
+function keep(){store.set('times',JSON.stringify(times));dirty=true}
+function stamp(k,v){const t=times[tk()]??={};t[k]={...t[k],...v};keep()}
+function tapWord(){if(tap<0)return;stamp(tap,{t:+now().toFixed(3)});if(++tap>=ev.length)tap=-1;ui()}
+onkeydown=e=>{if(tap>=0&&e.code==='Space'){e.preventDefault();document.activeElement.blur();if(!e.repeat)tapWord()}};
+function timing(){
+  if(dirty)build();
+  const T=now();let k=0;while(ev[k+1]&&ev[k+1].at<=T)k++;shown=ev[k]?.li??-1;
+  const btn=(textContent,onclick)=>el('button',{textContent,onclick});
+  const num=(value,title,f)=>{const i=el('input',{type:'number',step:.05,value:value.toFixed(2),title});i.style.width='78px';i.onchange=()=>{f(+i.value);ui()};return i};
+  return [el('p',{textContent:`${ev.filter(e=>e.real).length} of ${ev.length} words have real timestamps.`}),
+    tap<0?btn('Start tap sync from here',()=>{const n=now();tap=ev.findIndex(e=>e.at>=n-.1);ui()}):btn(`Tap (Space): ${ev[tap]?.t}`,tapWord),
+    btn('Stop',()=>{tap=-1;ui()}),btn('Clear this song’s word times',()=>{delete times[tk()];tap=-1;keep();ui()}),
+    el('p',{textContent:'Current line: word, start time, line drawing seconds'}),
+    ...ev.map((e,i)=>({e,i})).filter(o=>o.e.li===shown).map(({e,i})=>el('div',{className:'row'},btn(e.t,()=>seek(Math.max(0,e.s-.4))),num(e.at,'Start',v=>stamp(i,{t:v})),num(e.ld,'Line seconds',v=>stamp(i,{d:v}))))];
+}
 /* transport */
-$('play').onclick=()=>{if(mode==='file')au.paused?au.play():au.pause();else if(mode==='demo')demoOn=!demoOn;else say('Pause and seek in Spotify.')};
-const seek=t=>{if(mode==='file')au.currentTime=t;else if(mode==='demo')demoT=t;else say('Seek in Spotify.')};
-$('seek').oninput=()=>seek(+$('seek').value);$('restart').onclick=()=>seek(0);
+$('play').onclick=()=>{if(mode==='file')au.paused?au.play():au.pause();else if(mode==='demo')demoOn=!demoOn;else spotify(playing?'pause':'play',()=>{pos=now();at=performance.now();playing=!playing})};
+const seek=t=>{if(mode==='file')au.currentTime=t;else if(mode==='demo')demoT=t;else spotify('seek?position_ms='+Math.round(t*1000),()=>{pos=t;at=performance.now()})};
+async function spotify(path,done){
+  try{const res=await fetch('https://api.spotify.com/v1/me/player/'+path,{method:'PUT',headers:{Authorization:'Bearer '+token}});
+    if(res.ok)done();else say(res.status===404?'Start playing on a Spotify device first.':'Spotify refused ('+res.status+'). Playback control needs Premium.')}
+  catch(e){say('Could not reach Spotify.')}
+}
+$('seek').oninput=()=>{if(mode!=='spotify')seek(+$('seek').value)};$('seek').onchange=()=>{if(mode==='spotify')seek(+$('seek').value);$('seek').blur()};$('restart').onclick=()=>seek(0);
 $('rate').onchange=()=>au.playbackRate=+$('rate').value;
 $('view').onclick=()=>{document.body.classList.toggle('player');$('view').textContent=document.body.classList.contains('player')?'Editor view':'Player view'};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
@@ -214,10 +253,14 @@ function chorus(){
 }
 $('ch').onclick=chorus;
 $('forget').onclick=()=>{delete marks[track];open=null;demoChorus=false;store.set('marks',JSON.stringify(marks));$('ch').textContent='Chorus start';say('Chorus marks cleared')};
-function nudge(d){off=Math.round((off+d)*10)/10;store.set('off',off);say('Timing offset '+off+'s')}
+function nudge(d){if(mode==='demo')return;const o=offs[mode]=Math.round((offs[mode]+d)*10)/10;store.set(mode==='file'?'offFile':'off',o);dirty=true;say('Timing offset '+o+'s')}
 $('later').onclick=()=>nudge(-.2);$('earlier').onclick=()=>nudge(.2);
-const parse=s=>s.split('\n').map(l=>l.match(/^\[(\d+):([\d.]+)\](.*)/)).filter(Boolean).map(m=>({t:m[1]*60+ +m[2],s:m[3].trim()}));
-function change(m,id){mode=m;track=id;lines=[];open=null;dirty=true;album={};$('ch').textContent='Chorus start'}
+const sec=(m,v)=>m*60+ +v;
+const parse=s=>s.split('\n').map(l=>l.match(/^\[(\d+):([\d.]+)\](.*)/)).filter(Boolean).map(m=>{
+  const tags=[...m[3].matchAll(/<(\d+):([\d.]+)>\s*([^<\s][^<]*)/g)],w=[];
+  tags.forEach(g=>g[3].trim().split(/\s+/).forEach((_,i)=>w.push(i?null:sec(g[1],g[2]))));
+  return {t:sec(m[1],m[2]),s:m[3].replace(/<[\d:.]+>/g,' ').replace(/\s+/g,' ').trim(),w}});
+function change(m,id){mode=m;track=id;lines=[];open=null;tap=-1;dirty=true;album={};$('ch').textContent='Chorus start'}
 $('files').onchange=async()=>{
   const f=[...$('files').files],song=f.find(v=>!/\.lrc$/i.test(v.name)),lrc=f.find(v=>/\.lrc$/i.test(v.name));
   if(song){change('file','file:'+song.name);au.src=URL.createObjectURL(song);au.onloadedmetadata=()=>dur=au.duration;au.playbackRate=+$('rate').value;say(song.name+(lrc?'':'. Now add its .lrc file.'))}
@@ -239,12 +282,12 @@ $('go').onclick=async()=>{
   const id=$('cid').value.trim();if(!id)return say('Enter your Client ID first.');
   const v=b64(crypto.getRandomValues(new Uint8Array(48)));store.set('cid',id);store.set('ver',v);
   const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
-  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:id,redirect_uri:uri,scope:'user-read-currently-playing',code_challenge_method:'S256',code_challenge:ch});
+  location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:id,redirect_uri:uri,scope:'user-read-currently-playing user-modify-playback-state',code_challenge_method:'S256',code_challenge:ch});
 };
 async function auth(body){
   const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:store.get('cid'),...body})});
   const j=await res.json();if(!j.access_token)return say('Login failed. Tap Connect again.');
-  token=j.access_token;store.set('tok',token);if(j.refresh_token)store.set('ref',j.refresh_token);
+  token=j.access_token;store.set('tok',token);if(body.grant_type==='authorization_code')store.set('scope','control');if(j.refresh_token)store.set('ref',j.refresh_token);
 }
 async function poll(){
   let wait=1200;
@@ -259,12 +302,13 @@ async function poll(){
       else{
         const j=await res.json();
         if(j.item&&mode!=='file'){
-          pos=j.progress_ms/1000;at=(sent+performance.now())/2;playing=j.is_playing;dur=j.item.duration_ms/1000;$('cid').hidden=$('go').hidden=true;
+          const mid=(sent+performance.now())/2,got=j.progress_ms/1000,drift=got+(j.is_playing?(performance.now()-mid)/1000:0)-now();
+          const steady=mode==='spotify'&&j.item.id===track&&playing&&j.is_playing&&Math.abs(drift)<.25;
+          if(steady)pos+=drift*.2;else{pos=got;at=mid}playing=j.is_playing;dur=j.item.duration_ms/1000;$('cid').hidden=$('go').hidden=true;
           if(mode!=='spotify'||j.item.id!==track){
             change('spotify',j.item.id);say(j.item.name);const art=j.item.album.images?.at(-1)?.url;if(art)cover(art);
             const id=track,q=new URLSearchParams({track_name:j.item.name,artist_name:j.item.artists[0].name,album_name:j.item.album.name,duration:Math.round(dur)});
-            const l=await fetch('https://lrclib.net/api/get?'+q),d=l.ok?await l.json():{};
-            if(id===track){lines=parse(d.syncedLyrics||'');dirty=true;if(!lines.length)say('No timed lyrics for '+j.item.name)}
+            fetch('https://lrclib.net/api/get?'+q).then(l=>l.ok?l.json():{}).then(d=>{if(id===track){lines=parse(d.syncedLyrics||'');dirty=true;if(!lines.length)say('No timed lyrics for '+j.item.name)}}).catch(()=>say('Could not load lyrics.'));
           }
         }
       }
